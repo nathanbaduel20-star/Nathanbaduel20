@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DOSSIER CONFIDENTIEL – ACCÈS RESTREINT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #080a0d;
+    --surface: #0d1117;
+    --surface2: #111820;
+    --red: #cc2222;
+    --red-bright: #ff3333;
+    --green: #00cc66;
+    --green-bright: #00ff88;
+    --text: #c8d4e0;
+    --text-dim: #5a7080;
+    --border: #1e3040;
+    --border-bright: #2e5060;
+    --amber: #e8a020;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-display: 'Orbitron', monospace;
+    --font-body: 'Rajdhani', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  #app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 40px;
+  }
+
+  /* HEADER BAR */
+  #header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(10px);
+  }
+
+  #header-title {
+    font-family: var(--font-display);
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  #timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #timer-icon {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 1s infinite;
+  }
+
+  #timer-icon.danger { background: var(--red); }
+
+  #timer {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 2px;
+    transition: color 0.3s;
+  }
+
+  #timer.danger { color: var(--red); animation: pulse-red 0.5s infinite alternate; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  @keyframes pulse-red { from{text-shadow:0 0 8px rgba(255,51,51,0.4)} to{text-shadow:0 0 20px rgba(255,51,51,0.9)} }
+
+  /* STEPS */
+  .step {
+    display: none;
+    padding: 24px 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .step.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* TITLES */
+  .step-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  h1.glitch {
+    animation: glitch 3s infinite;
+  }
+
+  @keyframes glitch {
+    0%,94%,100%{text-shadow:none; transform:none}
+    95%{text-shadow:2px 0 var(--red), -2px 0 cyan; transform:skewX(2deg)}
+    96%{text-shadow:-2px 0 var(--red), 2px 0 cyan; transform:skewX(-1deg)}
+    97%{text-shadow:none; transform:none}
+    98%{text-shadow:1px 0 var(--red); transform:skewX(0.5deg)}
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  /* ALERT BOX */
+  .alert-box {
+    background: rgba(204,34,34,0.08);
+    border: 1px solid rgba(204,34,34,0.4);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e0b0b0;
+  }
+
+  .alert-box .alert-icon {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--red);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .card p {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  /* DATA DISPLAY */
+  .data-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .data-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 12px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 4px;
+    position: relative;
+  }
+
+  .data-cell::before {
+    content: attr(data-key);
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 9px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 2px;
+  }
+
+  /* MEMORY DISPLAY */
+  #memory-data {
+    background: var(--surface2);
+    border: 1px solid var(--green);
+    border-radius: 6px;
+    padding: 30px 20px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: var(--green-bright);
+    text-shadow: 0 0 20px rgba(0,255,136,0.3);
+    margin: 24px 0;
+  }
+
+  #countdown-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+
+  #countdown-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width linear;
+    width: 100%;
+  }
+
+  /* INPUTS */
+  .input-group {
+    margin-bottom: 16px;
+  }
+
+  .input-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 3px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 12px rgba(232,160,32,0.2);
+  }
+
+  input[type="text"]::placeholder, input[type="number"]::placeholder {
+    color: var(--text-dim);
+    font-size: 13px;
+    letter-spacing: 1px;
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.03);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn:hover { border-color: var(--amber); color: var(--amber); }
+  .btn:hover::before { opacity: 1; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    border-color: var(--red);
+    color: var(--red);
+    text-shadow: 0 0 8px rgba(204,34,34,0.4);
+  }
+  .btn-primary:hover {
+    background: rgba(204,34,34,0.1);
+    border-color: var(--red-bright);
+    color: var(--red-bright);
+  }
+
+  .btn-success {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .btn-success:hover {
+    background: rgba(0,204,102,0.1);
+    border-color: var(--green-bright);
+    color: var(--green-bright);
+  }
+
+  #btn-revoir {
+    display: none;
+    border-color: var(--text-dim);
+    color: var(--text-dim);
+    font-size: 11px;
+    padding: 10px;
+    margin-top: 12px;
+  }
+  #btn-revoir.visible {
+    display: block;
+  }
+  #btn-revoir:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* EQUATION */
+  .equation {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 20px;
+    margin: 20px 0;
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: 2px;
+    text-align: center;
+  }
+
+  .equation .vars {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    line-height: 2;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+
+  .equation .formula {
+    color: var(--amber);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 3px;
+  }
+
+  .equation .equals {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    margin-top: 8px;
+  }
+
+  /* DEDUCTION LIST */
+  .deduction-list {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  .deduction-item {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--text);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .deduction-item:last-child { border-bottom: none; }
+
+  .deduction-item::before {
+    content: '//';
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  /* FEEDBACK */
+  #feedback {
+    min-height: 40px;
+    margin: 12px 0;
+  }
+
+  .feedback-ok {
+    background: rgba(0,204,102,0.08);
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--green-bright);
+    text-align: center;
+    animation: flash-green 0.3s ease;
+    text-transform: uppercase;
+  }
+
+  .feedback-err {
+    background: rgba(204,34,34,0.08);
+    border: 1px solid var(--red);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--red-bright);
+    text-align: center;
+    animation: shake 0.3s ease;
+    text-transform: uppercase;
+  }
+
+  @keyframes flash-green {
+    0%{background:rgba(0,255,136,0.3)} 100%{background:rgba(0,204,102,0.08)}
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+  }
+
+  /* ACCESS DENIED */
+  #denied-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.5s ease;
+  }
+
+  #denied-screen.active { display: flex; }
+
+  .denied-icon {
+    width: 80px;
+    height: 80px;
+    border: 3px solid var(--red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    animation: denied-pulse 1s infinite;
+  }
+
+  .denied-icon span {
+    font-size: 32px;
+    font-family: var(--font-display);
+    color: var(--red);
+    font-weight: 900;
+  }
+
+  @keyframes denied-pulse {
+    0%,100%{box-shadow:0 0 10px rgba(204,34,34,0.3)}
+    50%{box-shadow:0 0 40px rgba(204,34,34,0.8)}
+  }
+
+  .denied-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--red);
+    animation: glitch 1s infinite;
+    text-align: center;
+  }
+
+  .denied-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  /* FINAL SCREEN */
+  #final-reveal {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .final-badge {
+    display: inline-block;
+    background: rgba(0,204,102,0.1);
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    padding: 6px 16px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--green);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .final-text {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .final-text em {
+    color: var(--amber);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .case-closed {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--green-bright);
+    text-shadow: 0 0 30px rgba(0,255,136,0.4);
+    margin: 20px 0;
+    animation: glow-green 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow-green {
+    from{text-shadow:0 0 10px rgba(0,255,136,0.2)}
+    to{text-shadow:0 0 40px rgba(0,255,136,0.6)}
+  }
+
+  /* PROGRESS INDICATORS */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .progress-dot {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    transition: background 0.4s;
+  }
+
+  .progress-dot.done { background: var(--green); }
+  .progress-dot.active { background: var(--amber); animation: pulse-amber 1s infinite alternate; }
+  @keyframes pulse-amber { from{opacity:0.5} to{opacity:1} }
+
+  /* HINT STRIP */
+  .hint {
+    background: rgba(232,160,32,0.06);
+    border: 1px solid rgba(232,160,32,0.25);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #b08020;
+    letter-spacing: 1px;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+
+  /* SCAN EFFECT */
+  .scan-line {
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-line::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: rgba(0,255,136,0.2);
+    animation: scan 3s linear infinite;
+    top: -2px;
+  }
+  @keyframes scan {
+    from{top:-2px} to{top:100%}
+  }
+
+  /* CODE HINTS */
+  .code-hint {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 14px;
+    margin: 16px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 2;
+    color: var(--text-dim);
+  }
+
+  .code-hint span { color: var(--amber); }
+  .code-hint strong { color: var(--text); font-weight: 400; font-family: var(--font-display); letter-spacing: 2px; }
+
+  /* Step countdown for memory */
+  #mem-countdown {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--red);
+    text-align: center;
+    margin: 20px 0;
+    min-height: 60px;
+    animation: pulse-red 0.5s infinite alternate;
+  }
+</style>
+</head>
+<body>
+
+<div id="denied-screen">
+  <div class="denied-icon"><span>X</span></div>
+  <div class="denied-title">ACCÈS REFUSÉ</div>
+  <div class="denied-sub">TEMPS ÉCOULÉ — DOSSIER VERROUILLÉ</div>
+</div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div id="header-title">SYSTÈME SÉCURISÉ v2.1</div>
+    <div id="timer-wrap">
+      <div id="timer-icon"></div>
+      <div id="timer">05:00</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar" id="progress-bar">
+    <div class="progress-dot active" id="pd0"></div>
+    <div class="progress-dot" id="pd1"></div>
+    <div class="progress-dot" id="pd2"></div>
+    <div class="progress-dot" id="pd3"></div>
+    <div class="progress-dot" id="pd4"></div>
+  </div>
+
+  <!-- ÉTAPE 0 : INTRO -->
+  <div class="step active" id="step0">
+    <div class="step-label">// initialisation</div>
+    <h1 class="glitch">DOSSIER<br>CONFIDENTIEL</h1>
+    <div class="alert-box">
+      <span class="alert-icon">⚠ AVERTISSEMENT</span>
+      Vous allez devoir résoudre plusieurs épreuves.<br><br>
+      Chaque réponse devra être <strong>retenue</strong>.<br><br>
+      Elles seront nécessaires pour accéder au dossier final.<br><br>
+      Temps limité : <strong>5 minutes</strong>.
+    </div>
+    <div class="hint">
+      ACCÈS RESTREINT — NIVEAU ALPHA REQUIS<br>
+      Toute tentative échouée sera enregistrée.
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">▶ ACCÉDER AU DOSSIER</button>
+  </div>
+
+  <!-- ÉTAPE 1A : BRIEFING MÉMOIRE -->
+  <div class="step" id="step1a">
+    <div class="step-label">// épreuve 01 — mémoire</div>
+    <h1>TEST<br>MNÉMOSYNE</h1>
+    <div class="card scan-line">
+      <p>Des informations vont s'afficher à l'écran pendant <strong>5 secondes</strong>.</p>
+      <br>
+      <p>Mémorisez-les soigneusement.</p>
+      <br>
+      <p>Elles disparaîtront automatiquement.</p>
+    </div>
+    <div class="hint">
+      Vous disposez d'un droit de regard unique, disponible après 30 secondes.
+    </div>
+    <button class="btn btn-primary" onclick="showMemData()">▶ COMMENCER</button>
+  </div>
+
+  <!-- ÉTAPE 1B : DONNÉES MÉMOIRE -->
+  <div class="step" id="step1b">
+    <div class="step-label">// données classifiées</div>
+    <h1>MÉMORISEZ</h1>
+    <div id="memory-data" class="scan-line">K7 - M2 - R9 - L4</div>
+    <div id="countdown-bar"><div id="countdown-fill"></div></div>
+    <div id="mem-countdown">5</div>
+  </div>
+
+  <!-- ÉTAPE 1C : QUESTIONS MÉMOIRE -->
+  <div class="step" id="step1c">
+    <div class="step-label">// vérification — épreuve 01</div>
+    <h1>INTERROGATOIRE</h1>
+    <div class="hint">Répondez avec précision. Les erreurs sont enregistrées.</div>
+
+    <div class="input-group">
+      <label class="input-label">// Quelle est la valeur associée à M ?</label>
+      <input type="number" id="ans-m" placeholder="Entrez un chiffre" min="0" max="9">
+    </div>
+    <div class="input-group">
+      <label class="input-label">// Quelle lettre est associée au chiffre 9 ?</label>
+      <input type="text" id="ans-r" placeholder="Entrez une lettre" maxlength="1">
+    </div>
+    <div class="input-group">
+      <label class="input-label">// Quelle est la valeur associée à L ?</label>
+      <input type="number" id="ans-l" placeholder="Entrez un chiffre" min="0" max="9">
+    </div>
+
+    <div id="feedback" aria-live="polite"></div>
+    <button class="btn btn-primary" onclick="validateStep1()">▶ SOUMETTRE</button>
+    <button class="btn" id="btn-revoir" onclick="revoir()">↩ REVOIR (1 utilisation)</button>
+  </div>
+
+  <!-- ÉTAPE 2 : CALCUL -->
+  <div class="step" id="step2">
+    <div class="step-label">// épreuve 02 — calcul</div>
+    <h1>ANALYSE<br>NUMÉRIQUE</h1>
+    <div class="data-grid">
+      <div class="data-cell" data-key="K=">7</div>
+      <div class="data-cell" data-key="M=">2</div>
+      <div class="data-cell" data-key="R=">9</div>
+      <div class="data-cell" data-key="L=">4</div>
+    </div>
+    <div class="equation">
+      <div class="vars">
+        K = 7 &nbsp;|&nbsp; M = 2 &nbsp;|&nbsp; R = 9 &nbsp;|&nbsp; L = 4
+      </div>
+      <div class="formula">( K × M ) + ( R - L )</div>
+      <div class="equals">= ?</div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">// Résultat du calcul</label>
+      <input type="number" id="ans-calc" placeholder="Résultat">
+    </div>
+    <div id="feedback2" aria-live="polite"></div>
+    <button class="btn btn-primary" onclick="validateStep2()">▶ SOUMETTRE</button>
+  </div>
+
+  <!-- ÉTAPE 3 : ORDRE ALPHABÉTIQUE -->
+  <div class="step" id="step3">
+    <div class="step-label">// épreuve 03 — classification</div>
+    <h1>TRI<br>ALPHABÉTIQUE</h1>
+    <div class="card">
+      <p style="font-size:11px; letter-spacing:3px; color:var(--text-dim); margin-bottom:10px;">ÉLÉMENTS INTERCEPTÉS :</p>
+      <p>Ces mots ont été récupérés dans le désordre. Classez-les dans un ordre logique dans les slots ci-dessous.</p>
+    </div>
+
+    <!-- Tuiles source (mélangées) -->
+    <div style="margin:16px 0 6px; font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--text-dim);">// MOTS DISPONIBLES</div>
+    <div id="word-pool" style="display:flex;flex-wrap:wrap;gap:8px;min-height:52px;background:var(--surface2);border:1px solid var(--border-bright);border-radius:6px;padding:10px;"></div>
+
+    <!-- Zone de dépôt ordonnée -->
+    <div style="margin:16px 0 6px; font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--text-dim);">// ORDRE ALPHABÉTIQUE (1→5)</div>
+    <div id="alpha-slots" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+    <div class="hint" style="margin-top:14px;">
+      Appuyez sur un mot dans la zone disponible pour le placer dans le prochain slot libre. Appuyez sur un slot pour retirer le mot.
+    </div>
+
+    <div id="feedback3" aria-live="polite" style="margin:12px 0;"></div>
+    <button class="btn btn-primary" onclick="validateStep3()">▶ SOUMETTRE</button>
+  </div>
+
+  <!-- ÉTAPE 4 : CODE FINAL -->
+  <div class="step" id="step4">
+    <div class="step-label">// épreuve 04 — code final</div>
+    <h1>DÉCHIFFREMENT<br>FINAL</h1>
+    <div class="card">
+      <p>Utilisez les informations des épreuves précédentes pour former le code final.</p>
+    </div>
+    <div class="code-hint">
+      <span>// indice 1 :</span> première lettre du <strong>1er mot</strong> (ordre alphabétique)<br>
+      <span>// indice 2 :</span> première lettre du <strong>dernier mot</strong> (ordre alphabétique)<br>
+      <span>// indice 3 :</span> résultat du <strong>calcul précédent</strong>
+    </div>
+    <div class="input-group">
+      <label class="input-label">// Code d'accès</label>
+      <input type="text" id="ans-code" placeholder="Ex: XX00" maxlength="6" style="text-transform:uppercase;">
+    </div>
+    <div id="feedback4" aria-live="polite"></div>
+    <button class="btn btn-primary" onclick="validateStep4()">▶ DÉVERROUILLER</button>
+  </div>
+
+  <!-- ÉTAPE FINALE -->
+  <div class="step" id="stepFinal">
+    <div id="final-reveal">
+      <div class="final-badge">✓ DOSSIER DÉVERROUILLÉ</div>
+      <div class="case-closed">ACCÈS AUTORISÉ</div>
+      <div class="alert-box" style="text-align:left; margin: 20px 0;">
+        <span class="alert-icon">🧾 DOSSIER ANALYSÉ</span>
+        La personne porte un pentalon noir<br><br>
+      </div>
+      <div class="final-text">
+      </div>
+      <div class="card" style="margin-top:20px;">
+        <p style="text-align:center; font-size:11px; letter-spacing:3px; color:var(--text-dim);">
+          DOSSIER REF. #CV19<br>
+          CLASSIFIÉ — NIVEAU ALPHA<br>
+          ████ ██ ████████
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---- STATE ----
+let timerInterval = null;
+let secondsLeft = 300;
+let gameStarted = false;
+let revoirUsed = false;
+let revoirTimer = null;
+let currentStep = 0;
+
+// ---- TIMER ----
+function startTimer() {
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      showDenied();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer');
+  const icon = document.getElementById('timer-icon');
+  el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  if (secondsLeft <= 60) {
+    el.classList.add('danger');
+    icon.classList.add('danger');
+  }
+}
+
+function showDenied() {
+  document.getElementById('denied-screen').classList.add('active');
+  playTone(100, 'sawtooth', 1.5);
+}
+
+// ---- SOUNDS ----
+function playTone(freq, type, dur) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.type = type || 'square';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.1, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.start();
+    o.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+
+function playSuccess() {
+  playTone(440, 'sine', 0.1);
+  setTimeout(() => playTone(660, 'sine', 0.15), 100);
+  setTimeout(() => playTone(880, 'sine', 0.2), 220);
+}
+
+function playError() {
+  playTone(200, 'sawtooth', 0.08);
+  setTimeout(() => playTone(150, 'sawtooth', 0.2), 80);
+}
+
+// ---- NAVIGATION ----
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  updateProgress();
+  if (id === 'step3') initStep3();
+}
+
+function updateProgress() {
+  const steps = ['step0','step1a','step1b','step1c','step2','step3','step4','stepFinal'];
+  const active = document.querySelector('.step.active').id;
+  const idx = steps.indexOf(active);
+
+  const dots = [0,1,2,3,4];
+  const map = {0:0, 1:1, 2:1, 3:1, 4:2, 5:3, 6:4, 7:4};
+  const activeDot = map[idx] || 0;
+
+  dots.forEach(i => {
+    const dot = document.getElementById('pd'+i);
+    dot.className = 'progress-dot';
+    if (i < activeDot) dot.classList.add('done');
+    else if (i === activeDot) dot.classList.add('active');
+  });
+}
+
+// ---- GAME START ----
+function startGame() {
+  if (!gameStarted) {
+    gameStarted = true;
+    startTimer();
+  }
+  showStep('step1a');
+
+  // Revoir button appears after 30s
+  revoirTimer = setTimeout(() => {
+    const btn = document.getElementById('btn-revoir');
+    btn.classList.add('visible');
+  }, 30000);
+}
+
+// ---- STEP 1 ----
+function showMemData() {
+  showStep('step1b');
+  const fill = document.getElementById('countdown-fill');
+  const countdown = document.getElementById('mem-countdown');
+  fill.style.transition = 'width 5s linear';
+  setTimeout(() => { fill.style.width = '0%'; }, 50);
+
+  let c = 5;
+  countdown.textContent = c;
+  const cd = setInterval(() => {
+    c--;
+    if (c > 0) countdown.textContent = c;
+    else {
+      clearInterval(cd);
+      countdown.textContent = '';
+      showStep('step1c');
+    }
+  }, 1000);
+}
+
+function revoir() {
+  if (revoirUsed) return;
+  revoirUsed = true;
+  const btn = document.getElementById('btn-revoir');
+  btn.disabled = true;
+  btn.textContent = '✓ DROIT DE REGARD UTILISÉ';
+
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeIn 0.3s ease';
+  overlay.innerHTML = '<div style="font-family:var(--font-mono);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-bottom:16px;">// CONSULTATION D\'URGENCE</div><div style="font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:8px;color:var(--green-bright);text-shadow:0 0 20px rgba(0,255,136,0.4)">K7 - M2 - R9 - L4</div><div id="rev-bar" style="width:200px;height:3px;background:var(--border);border-radius:2px;margin-top:20px;overflow:hidden"><div id="rev-fill" style="height:100%;background:var(--green);width:100%;transition:width 5s linear"></div></div>';
+  document.body.appendChild(overlay);
+  playTone(600, 'sine', 0.2);
+
+  setTimeout(() => {
+    const rf = document.getElementById('rev-fill');
+    if (rf) rf.style.width = '0%';
+  }, 100);
+
+  setTimeout(() => {
+    overlay.style.animation = 'none';
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity 0.3s';
+    setTimeout(() => overlay.remove(), 300);
+  }, 5000);
+}
+
+function validateStep1() {
+  const m = document.getElementById('ans-m').value.trim();
+  const r = document.getElementById('ans-r').value.trim().toUpperCase();
+  const l = document.getElementById('ans-l').value.trim();
+  const fb = document.getElementById('feedback');
+
+  if (m === '2' && r === 'R' && l === '4') {
+    fb.innerHTML = '<div class="feedback-ok">✓ ACCÈS AUTORISÉ — DONNÉES VÉRIFIÉES</div>';
+    playSuccess();
+    setTimeout(() => showStep('step2'), 1200);
+  } else {
+    fb.innerHTML = '<div class="feedback-err">✗ ERREUR — DONNÉES INCORRECTES</div>';
+    playError();
+  }
+}
+
+// ---- STEP 2 ----
+function validateStep2() {
+  const val = parseInt(document.getElementById('ans-calc').value.trim());
+  const fb = document.getElementById('feedback2');
+  if (val === 19) {
+    fb.innerHTML = '<div class="feedback-ok">✓ CALCUL CONFIRMÉ : 19</div>';
+    playSuccess();
+    setTimeout(() => showStep('step3'), 1200);
+  } else {
+    fb.innerHTML = '<div class="feedback-err">✗ RÉSULTAT INCORRECT</div>';
+    playError();
+  }
+}
+
+// ---- STEP 3 : TRI ALPHABÉTIQUE ----
+const ALPHA_WORDS = ['VOITURE','SALON','JARDIN','PORTE','CUISINE']; // mélangés
+const ALPHA_CORRECT = ['CUISINE','JARDIN','PORTE','SALON','VOITURE'];
+let alphaSlots = [null,null,null,null,null]; // mots placés dans les 5 slots
+
+function initStep3() {
+  const pool = document.getElementById('word-pool');
+  const slotsEl = document.getElementById('alpha-slots');
+  pool.innerHTML = '';
+  slotsEl.innerHTML = '';
+  alphaSlots = [null,null,null,null,null];
+
+  // Créer les tuiles dans la zone disponible
+  ALPHA_WORDS.forEach(word => {
+    const tile = createTile(word, 'pool');
+    pool.appendChild(tile);
+  });
+
+  // Créer les 5 slots
+  for (let i = 0; i < 5; i++) {
+    const slot = document.createElement('div');
+    slot.id = 'alpha-slot-' + i;
+    slot.dataset.index = i;
+    slot.style.cssText = `
+      display:flex;align-items:center;gap:10px;
+      background:var(--surface2);border:1px dashed var(--border-bright);
+      border-radius:6px;padding:10px 14px;min-height:50px;cursor:pointer;
+      transition:border-color 0.2s;
+    `;
+    slot.innerHTML = `<span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:2px;flex-shrink:0;">${i+1}</span>
+      <span id="slot-content-${i}" style="flex:1;font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:3px;color:var(--amber);"></span>
+      <span style="font-family:var(--font-mono);font-size:9px;color:var(--text-dim);" id="slot-remove-${i}"></span>`;
+    slot.addEventListener('click', () => removeFromSlot(i));
+    slotsEl.appendChild(slot);
+  }
+  document.getElementById('feedback3').innerHTML = '';
+}
+
+function createTile(word, location) {
+  const tile = document.createElement('div');
+  tile.dataset.word = word;
+  tile.dataset.location = location;
+  tile.style.cssText = `
+    padding:8px 14px;background:var(--surface);
+    border:1px solid var(--border-bright);border-radius:4px;
+    font-family:var(--font-display);font-size:14px;font-weight:700;
+    letter-spacing:2px;color:var(--text);cursor:pointer;
+    transition:all 0.2s;user-select:none;
+  `;
+  tile.textContent = word;
+  tile.addEventListener('mouseenter', () => { tile.style.borderColor = 'var(--amber)'; tile.style.color = 'var(--amber)'; });
+  tile.addEventListener('mouseleave', () => { tile.style.borderColor = 'var(--border-bright)'; tile.style.color = 'var(--text)'; });
+  tile.addEventListener('click', () => placeWord(word, tile));
+  return tile;
+}
+
+function placeWord(word, tileEl) {
+  // Trouver le premier slot libre
+  const nextFree = alphaSlots.indexOf(null);
+  if (nextFree === -1) return; // tous pleins
+  alphaSlots[nextFree] = word;
+
+  // Mettre à jour l'affichage du slot
+  const slotContent = document.getElementById('slot-content-' + nextFree);
+  const slotRemove = document.getElementById('slot-remove-' + nextFree);
+  const slotEl = document.getElementById('alpha-slot-' + nextFree);
+  slotContent.textContent = word;
+  slotRemove.textContent = '✕';
+  slotEl.style.borderStyle = 'solid';
+  slotEl.style.borderColor = 'var(--amber)';
+
+  // Retirer la tuile du pool
+  tileEl.remove();
+}
+
+function removeFromSlot(index) {
+  const word = alphaSlots[index];
+  if (!word) return;
+  alphaSlots[index] = null;
+
+  // Remettre la tuile dans le pool
+  const pool = document.getElementById('word-pool');
+  const tile = createTile(word, 'pool');
+  pool.appendChild(tile);
+
+  // Réinitialiser le slot
+  document.getElementById('slot-content-' + index).textContent = '';
+  document.getElementById('slot-remove-' + index).textContent = '';
+  const slotEl = document.getElementById('alpha-slot-' + index);
+  slotEl.style.borderStyle = 'dashed';
+  slotEl.style.borderColor = 'var(--border-bright)';
+
+  // Décaler les mots qui suivent vers le bas pour combler le trou
+  compactSlots();
+}
+
+function compactSlots() {
+  // Récupérer les mots encore placés dans l'ordre
+  const filled = alphaSlots.filter(w => w !== null);
+  alphaSlots = [null,null,null,null,null];
+  filled.forEach((w,i) => { alphaSlots[i] = w; });
+
+  // Mettre à jour l'affichage de tous les slots
+  for (let i = 0; i < 5; i++) {
+    const slotContent = document.getElementById('slot-content-' + i);
+    const slotRemove = document.getElementById('slot-remove-' + i);
+    const slotEl = document.getElementById('alpha-slot-' + i);
+    if (alphaSlots[i]) {
+      slotContent.textContent = alphaSlots[i];
+      slotRemove.textContent = '✕';
+      slotEl.style.borderStyle = 'solid';
+      slotEl.style.borderColor = 'var(--amber)';
+    } else {
+      slotContent.textContent = '';
+      slotRemove.textContent = '';
+      slotEl.style.borderStyle = 'dashed';
+      slotEl.style.borderColor = 'var(--border-bright)';
+    }
+  }
+}
+
+function validateStep3() {
+  const fb = document.getElementById('feedback3');
+  if (alphaSlots.includes(null)) {
+    fb.innerHTML = '<div class="feedback-err">✗ CLASSEZ LES 5 MOTS AVANT DE SOUMETTRE</div>';
+    playError();
+    return;
+  }
+  const correct = JSON.stringify(alphaSlots) === JSON.stringify(ALPHA_CORRECT);
+  if (correct) {
+    fb.innerHTML = '<div class="feedback-ok">✓ CLASSEMENT VALIDÉ — ORDRE ALPHABÉTIQUE CONFIRMÉ</div>';
+    playSuccess();
+    setTimeout(() => showStep('step4'), 1200);
+  } else {
+    fb.innerHTML = '<div class="feedback-err">✗ ORDRE INCORRECT — RÉESSAYEZ</div>';
+    playError();
+  }
+}
+
+// ---- STEP 4 ----
+function validateStep4() {
+  const val = document.getElementById('ans-code').value.trim().toUpperCase();
+  const fb = document.getElementById('feedback4');
+  if (val === 'CV19') {
+    fb.innerHTML = '<div class="feedback-ok">✓ CODE ACCEPTÉ — DÉVERROUILLAGE EN COURS</div>';
+    playSuccess();
+    clearInterval(timerInterval);
+    setTimeout(() => {
+      showStep('stepFinal');
+      confetti();
+    }, 1400);
+  } else {
+    fb.innerHTML = '<div class="feedback-err">✗ CODE INVALIDE — ACCÈS REFUSÉ</div>';
+    playError();
+  }
+}
+
+// ---- CONFETTI ----
+function confetti() {
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:200;';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const particles = [];
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: Math.random() * 8 + 4,
+      h: Math.random() * 4 + 2,
+      color: ['#00cc66','#00ff88','#cc2222','#e8a020','#fff'][Math.floor(Math.random()*5)],
+      vx: (Math.random()-0.5)*3,
+      vy: Math.random()*4+2,
+      rot: Math.random()*360,
+      rotV: (Math.random()-0.5)*6
+    });
+  }
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.rotV;
+    });
+    frame++;
+    if (frame < 180) requestAnimationFrame(draw);
+    else canvas.remove();
+  }
+  draw();
+}
+
+// ---- ENTER KEY ----
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const active = document.querySelector('.step.active').id;
+  if (active === 'step1c') validateStep1();
+  else if (active === 'step2') validateStep2();
+  else if (active === 'step4') validateStep4();
+});
+
+// Auto-uppercase ans-code
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = document.getElementById('ans-code');
+  if (ci) ci.addEventListener('input', () => { ci.value = ci.value.toUpperCase(); });
+});
+</script>
+</body>
+</html>
